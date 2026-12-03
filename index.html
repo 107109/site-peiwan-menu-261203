@@ -3,76 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>十七黔三陪玩团 · 游戏菜单</title>
-  <meta name="description" content="热门手游与 Steam 陪玩菜单，明码标价，价格自动算，三步下单。">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
+  <title>铁炉陪玩团 · 游戏菜单</title>
+  <meta name="description" content="铁炉陪玩团游戏菜单：热门手游、端游与 Steam 游戏明码标价，支持多选，价格自动算清，扫码付款。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top">
-        <span class="brand-icon">🎮</span>
-        <span class="brand-text"><b>十七黔三陪玩团</b><small>PLAY TOGETHER</small></span>
+        <span class="brand-icon">🔥</span>
+        <span class="brand-text"><b>铁炉陪玩团</b><small>TIE LU · PLAY TOGETHER</small></span>
       </a>
       <nav class="nav">
         <a href="#menu">游戏菜单</a>
         <a href="#steps">怎么点单</a>
-        <a href="#calc">自动算价</a>
+        <a href="#rules">价格怎么算</a>
       </nav>
-      <a class="header-btn" href="#menu">开始点单</a>
+      <button type="button" class="header-btn" id="headerOrderBtn">查看订单</button>
     </div>
   </header>
 
   <main id="top">
     <section class="hero container">
       <div class="hero-copy">
-        <span class="kicker">热门游戏全覆盖 · 明码标价</span>
-        <h1>点开就玩，<br><span>价格自动算</span></h1>
-        <p class="hero-desc">手游、端游、Steam 都有。选游戏、选时长、扫码付款，三步搞定，不用自己算账。</p>
+        <span class="kicker">热门游戏全覆盖 · 可多选 · 明码标价</span>
+        <h1>一次点齐，<br><span>价格自动算清</span></h1>
+        <p class="hero-desc">手游、端游、Steam 全都有。喜欢几款选几款，每单单独调，加起来多少钱一眼就看见。</p>
         <div class="hero-actions">
           <a class="primary-btn" href="#menu">开始点单 →</a>
-          <a class="ghost-btn" href="#menu">看看游戏</a>
+          <button type="button" class="ghost-btn" id="heroOrderBtn">看看订单</button>
         </div>
         <div class="hero-points">
           <span>✓ 24 款热门游戏</span>
-          <span>✓ 价格写在牌子上</span>
-          <span>✓ 长按扫码就付款</span>
+          <span>✓ 支持一次多选</span>
+          <span>✓ 扫码付款不折腾</span>
         </div>
       </div>
       <div class="hero-visual" aria-hidden="true">
         <div class="glow"></div>
         <div class="hero-card">
-          <div class="hc-top"><span class="hc-dot"></span> 实时算价演示</div>
-          <div class="hc-game">🎯 <b>CS2</b> <span>Steam</span></div>
+          <div class="hc-top"><span class="hc-dot"></span> 订单实时预览</div>
+          <div class="hc-game">🎯 <b>CS2</b> <span>STEAM</span></div>
           <div class="hc-row">普通陪玩 · 2 小时 · 1 位</div>
           <div class="hc-price">¥70 <em>已算好</em></div>
-          <div class="hc-bar"><i></i></div>
-          <div class="hc-foot">选好就出价 · 不用掰手指</div>
+          <div class="hc-divider"></div>
+          <div class="hc-foot">还能继续加别的游戏 · 一起算</div>
         </div>
       </div>
     </section>
 
     <section class="steps container" id="steps">
-      <div class="step">
-        <b>1</b>
-        <div><h3>选游戏</h3><p>点一下卡片就行</p></div>
-      </div>
-      <div class="step">
-        <b>2</b>
-        <div><h3>选时长</h3><p>价格马上自动算好</p></div>
-      </div>
-      <div class="step">
-        <b>3</b>
-        <div><h3>扫码付款</h3><p>弹出二维码就完成</p></div>
-      </div>
+      <div class="step"><b>1</b><div><h3>多选游戏</h3><p>看中几款加几款</p></div></div>
+      <div class="step"><b>2</b><div><h3>调好每单</h3><p>价格和优惠自动算</p></div></div>
+      <div class="step"><b>3</b><div><h3>扫码付款</h3><p>一次付清就安排</p></div></div>
     </section>
 
     <section class="section container" id="menu">
       <div class="section-head">
         <span class="kicker">GAME MENU</span>
         <h2>游戏菜单</h2>
-        <p>挑一款喜欢的，价格已经写在牌子上。</p>
+        <p>看中哪款点「加入订单」，可以一直加，最后一起算。</p>
       </div>
       <div class="filters" id="filters" role="tablist" aria-label="游戏分类">
         <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">全部</button>
@@ -84,72 +75,68 @@
       <div class="game-grid" id="gameGrid"></div>
     </section>
 
-    <section class="section container calc-section" id="calc">
+    <section class="section container" id="rules">
       <div class="section-head">
-        <span class="kicker">PRICE CALCULATOR</span>
-        <h2>算算要多少钱</h2>
-        <p>选完自动出价，清清楚楚，不绕弯子。</p>
+        <span class="kicker">HOW PRICE WORKS</span>
+        <h2>价格怎么算</h2>
+        <p>不用心算，订单里每一项都会自己变。</p>
       </div>
-      <div class="calc-wrap">
-        <div class="calc-options">
-          <div class="opt-block">
-            <div class="opt-label">游戏</div>
-            <div class="selected-game" id="selectedGame"></div>
-            <a class="link-btn" href="#menu">换一款 →</a>
-          </div>
-
-          <div class="opt-block">
-            <div class="opt-label">想怎么玩</div>
-            <div class="chip-group" id="serviceChips"></div>
-          </div>
-
-          <div class="opt-block">
-            <div class="opt-label">玩多久</div>
-            <div class="chip-group" id="hourChips"></div>
-          </div>
-
-          <div class="opt-block">
-            <div class="opt-label">几位陪玩</div>
-            <div class="stepper">
-              <button type="button" id="minusPeople" aria-label="减少一位">−</button>
-              <span id="peopleCount">1 位</span>
-              <button type="button" id="plusPeople" aria-label="增加一位">+</button>
-            </div>
-          </div>
-        </div>
-
-        <aside class="price-card">
-          <div class="pc-label">自动算好的价格</div>
-          <div class="pc-game" id="pcGame"></div>
-          <div class="pc-lines" id="pcLines"></div>
-          <div class="pc-total"><span>合计</span><strong id="pcTotal">¥0</strong></div>
-          <div class="pc-save" id="pcSave"></div>
-          <button type="button" class="primary-btn pc-btn" id="payBtn">生成收款码 →</button>
-          <p class="pc-tip">价格已经算好，你只管玩</p>
-        </aside>
+      <div class="rule-grid">
+        <div class="rule"><span class="rule-icon">⏱️</span><h3>按小时算</h3><p>每款游戏的小时价，直接写在卡片上。</p></div>
+        <div class="rule"><span class="rule-icon">🎁</span><h3>久玩更划算</h3><p>5 小时 95 折，10 小时 9 折，自动减。</p></div>
+        <div class="rule"><span class="rule-icon">👥</span><h3>几位都能加</h3><p>人数放进订单里，总价跟着自动变。</p></div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div><b>十七黔三陪玩团</b><span>好玩不贵，点开就玩</span></div>
+      <div><b>铁炉陪玩团</b><span>好玩不贵，点开就玩</span></div>
       <p>更多游戏可联系团长定制 · 菜单价格以本页为准</p>
     </div>
   </footer>
 
+  <!-- 浮动订单条 -->
+  <div class="order-bar" id="orderBar">
+    <div class="ob-info">
+      <span class="ob-icon">🧾</span>
+      <div><b id="barCount">还没选游戏</b><small id="barHint">多选后一起算价</small></div>
+    </div>
+    <button type="button" class="ob-toggle" id="barToggle">查看订单 →</button>
+  </div>
+
+  <!-- 订单抽屉 -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="order-drawer" id="orderDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div><span class="kicker">YOUR ORDER</span><h3>我的订单</h3></div>
+      <button type="button" class="drawer-close" id="drawerClose" aria-label="关闭订单">×</button>
+    </div>
+    <div class="order-list" id="orderList"></div>
+    <div class="drawer-foot">
+      <div class="df-row"><span>小计</span><b id="subtotalVal">¥0</b></div>
+      <div class="df-row saving"><span>已优惠</span><b id="savedVal">−¥0</b></div>
+      <div class="df-total"><span>合计</span><strong id="grandTotal">¥0</strong></div>
+      <div class="df-actions">
+        <button type="button" class="ghost-btn" id="clearBtn">清空</button>
+        <button type="button" class="primary-btn" id="payBtn">生成收款码 →</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 付款弹窗 -->
   <div class="modal-overlay" id="payModal" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button type="button" class="modal-close" id="closeModal" aria-label="关闭">×</button>
       <h3 id="modalTitle">扫码付款</h3>
-      <p class="modal-sub">订单已经算好，扫码就行</p>
-      <div class="order-box" id="orderBox"></div>
+      <p class="modal-sub">订单都在这里，核对金额后扫码就行</p>
+      <div class="modal-order" id="modalOrder"></div>
       <div class="qr-wrap">
-        <div id="qrcode"></div>
-        <span class="qr-tag">虚拟演示码</span>
+        <img src="assets/payment-qr.jpg" alt="铁炉陪玩团微信收款码">
+        <span class="qr-tag">微信支付</span>
       </div>
       <div class="modal-amount">应付 <strong id="modalAmount">¥0</strong></div>
-      <p class="demo-note">这是虚拟演示收款码。正式使用前，请把收款信息换成老板自己的。</p>
+      <p class="pay-note">付款后把截图发给团长，马上给你安排。</p>
       <div class="modal-actions">
         <button type="button" class="ghost-btn" id="copyBtn">复制订单</button>
         <button type="button" class="primary-btn" id="doneBtn">完成</button>
@@ -157,7 +144,6 @@
     </div>
   </div>
 
-  <script src="assets/qrcode.min.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>
