@@ -1,4 +1,4 @@
-/* 十七黔三陪玩团 · 菜单数据（老板可以直接改这里的价格） */
+/* 铁炉陪玩团 · 菜单数据（老板可以直接改这里的价格） */
 const GAMES = [
   { id: 'hok', name: '王者荣耀', sub: '排位上分 · 英雄陪练', cat: 'mobile', icon: '👑', price: 28 },
   { id: 'pubgm', name: '和平精英', sub: '刚枪吃鸡 · 稳定上分', cat: 'mobile', icon: '🪖', price: 28 },
@@ -32,36 +32,74 @@ const GAMES = [
 const CAT_LABEL = { mobile: '手游', steam: 'STEAM', pc: '端游', casual: '休闲' };
 
 const SERVICES = [
-  { id: 'normal', name: '普通陪玩', mult: 1, note: '开心陪伴' },
-  { id: 'pro', name: '高手带练', mult: 1.3, note: '稳稳上分' },
-  { id: 'star', name: '指定大神', mult: 1.6, note: '点名安排' }
+  { id: 'normal', name: '普通陪玩', mult: 1 },
+  { id: 'pro', name: '高手带练', mult: 1.3 },
+  { id: 'star', name: '指定大神', mult: 1.6 }
 ];
 
 const HOURS = [
-  { h: 1, discount: 1, label: '1 小时', note: '想玩就玩' },
-  { h: 2, discount: 1, label: '2 小时', note: '人气选择' },
-  { h: 3, discount: 1, label: '3 小时', note: '玩得更尽兴' },
-  { h: 5, discount: 0.95, label: '5 小时', note: '95 折' },
-  { h: 10, discount: 0.9, label: '10 小时', note: '9 折' }
+  { h: 1, discount: 1, label: '1小时' },
+  { h: 2, discount: 1, label: '2小时' },
+  { h: 3, discount: 1, label: '3小时' },
+  { h: 5, discount: 0.95, label: '5小时 · 95折' },
+  { h: 10, discount: 0.9, label: '10小时 · 9折' }
 ];
 
-const state = { gameId: 'cs2', service: 'normal', hours: 2, people: 1 };
+const state = { items: [] };
+let currentFilter = 'all';
+let lastOrderText = '';
+
 const $ = (sel) => document.querySelector(sel);
 const money = (n) => '¥' + Math.round(n);
+const gameOf = (id) => GAMES.find((g) => g.id === id);
+const serviceOf = (id) => SERVICES.find((s) => s.id === id);
+const hourOf = (h) => HOURS.find((x) => x.h === h);
 
-/* 游戏列表 */
+/* 单项与整单计算 */
+function calcLine(item) {
+  const game = gameOf(item.id);
+  const service = serviceOf(item.service);
+  const hour = hourOf(item.hours);
+  const base = game.price * hour.h * service.mult * item.people;
+  const total = Math.round(base * hour.discount);
+  return { item, game, service, hour, base, total, saved: Math.round(base - total) };
+}
+
+function summary() {
+  const lines = state.items.map(calcLine);
+  const subtotal = lines.reduce((sum, l) => sum + l.base, 0);
+  const saved = lines.reduce((sum, l) => sum + l.saved, 0);
+  const total = lines.reduce((sum, l) => sum + l.total, 0);
+  return { lines, subtotal, saved, total };
+}
+
+/* 游戏列表（支持多选） */
 function renderGames(filter) {
-  const list = filter && filter !== 'all' ? GAMES.filter((g) => g.cat === filter) : GAMES;
-  $('#gameGrid').innerHTML = list.map((g) => `
-    <article class="game-card ${g.id === state.gameId ? 'active' : ''}" data-id="${g.id}">
-      <div class="game-icon">${g.icon}</div>
-      <span class="game-tag ${g.cat}">${CAT_LABEL[g.cat]}</span>
-      <h3>${g.name}</h3>
-      <p class="sub">${g.sub}</p>
-      <div class="game-price"><b>${money(g.price)}</b><small>/小时起</small></div>
-      <button type="button" class="pick" data-id="${g.id}">${g.id === state.gameId ? '当前已选' : '选它'}</button>
-    </article>
-  `).join('');
+  currentFilter = filter || 'all';
+  const list = currentFilter === 'all' ? GAMES : GAMES.filter((g) => g.cat === currentFilter);
+  $('#gameGrid').innerHTML = list.map((g) => {
+    const selected = state.items.some((i) => i.id === g.id);
+    return `
+      <article class="game-card ${selected ? 'active' : ''}" data-id="${g.id}">
+        <div class="game-icon">${g.icon}</div>
+        <span class="game-tag ${g.cat}">${CAT_LABEL[g.cat]}</span>
+        <h3>${g.name}</h3>
+        <p class="sub">${g.sub}</p>
+        <div class="game-price"><b>${money(g.price)}</b><small>/小时起</small></div>
+        <button type="button" class="pick" data-id="${g.id}">${selected ? '✓ 已加入' : '＋ 加入订单'}</button>
+      </article>
+    `;
+  }).join('');
+}
+
+function toggleGame(id) {
+  const idx = state.items.findIndex((i) => i.id === id);
+  const isNew = idx < 0;
+  if (isNew) state.items.push({ id, service: 'normal', hours: 2, people: 1 });
+  else state.items.splice(idx, 1);
+  renderGames(currentFilter);
+  renderOrder();
+  if (isNew && state.items.length === 1) openDrawer();
 }
 
 $('#filters').addEventListener('click', (e) => {
@@ -77,134 +115,142 @@ $('#filters').addEventListener('click', (e) => {
 
 $('#gameGrid').addEventListener('click', (e) => {
   const btn = e.target.closest('.pick');
-  if (!btn) return;
-  state.gameId = btn.dataset.id;
-  document.querySelectorAll('.game-card').forEach((card) => {
-    const active = card.dataset.id === state.gameId;
-    card.classList.toggle('active', active);
-    const pick = card.querySelector('.pick');
-    if (pick) pick.textContent = active ? '当前已选' : '选它';
-  });
-  update();
+  if (btn) toggleGame(btn.dataset.id);
 });
 
-/* 玩法与时长 */
-function renderChips() {
-  $('#serviceChips').innerHTML = SERVICES.map((s) => `
-    <button type="button" class="chip ${s.id === state.service ? 'active' : ''}" data-service="${s.id}">
-      ${s.name}<small>${s.note}</small>
-    </button>
-  `).join('');
+/* 订单小窗口 */
+function renderOrder() {
+  const { lines, subtotal, saved, total } = summary();
+  const count = state.items.length;
 
-  $('#hourChips').innerHTML = HOURS.map((h) => `
-    <button type="button" class="chip ${h.h === state.hours ? 'active' : ''}" data-hours="${h.h}">
-      ${h.label}<small>${h.note}</small>
-    </button>
-  `).join('');
-}
+  $('#barCount').textContent = count ? `已选 ${count} 项 · ${money(total)}` : '还没选游戏';
+  $('#barHint').textContent = count ? (saved > 0 ? `已经帮你省下 ${money(saved)}` : '点开看看每一项') : '多选后一起算价';
+  $('#subtotalVal').textContent = money(subtotal);
+  $('#savedVal').textContent = '−' + money(saved);
+  $('#grandTotal').textContent = money(total);
+  $('#payBtn').disabled = count === 0;
+  $('#clearBtn').disabled = count === 0;
 
-$('#serviceChips').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-service]');
-  if (!btn) return;
-  state.service = btn.dataset.service;
-  renderChips();
-  update();
-});
-
-$('#hourChips').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-hours]');
-  if (!btn) return;
-  state.hours = Number(btn.dataset.hours);
-  renderChips();
-  update();
-});
-
-$('#minusPeople').addEventListener('click', () => {
-  if (state.people > 1) { state.people -= 1; update(); }
-});
-$('#plusPeople').addEventListener('click', () => {
-  if (state.people < 4) { state.people += 1; update(); }
-});
-
-/* 自动算价 */
-function current() {
-  return {
-    game: GAMES.find((g) => g.id === state.gameId),
-    service: SERVICES.find((s) => s.id === state.service),
-    hour: HOURS.find((h) => h.h === state.hours)
-  };
-}
-
-function compute() {
-  const { game, service, hour } = current();
-  const base = game.price * hour.h * service.mult * state.people;
-  const total = Math.round(base * hour.discount);
-  const saved = Math.round(base - total);
-  return { game, service, hour, base, total, saved };
-}
-
-function update() {
-  const { game, service, hour, total, saved } = compute();
-  $('#selectedGame').innerHTML = `
-    <span class="sg-icon">${game.icon}</span>
-    <div><b>${game.name}</b><small>${game.sub} · ${money(game.price)}/小时</small></div>
-  `;
-  $('#pcGame').textContent = `${game.name} · ${service.name} · ${state.people} 位`;
-
-  const lines = [
-    `<p><span>${money(game.price)}/小时 × ${hour.h} 小时 × ${state.people} 位</span><b>${money(game.price * hour.h * state.people)}</b></p>`,
-    `<p><span>${service.name}${service.mult !== 1 ? ' · 安排费' : ''}</span><b>×${service.mult}</b></p>`
-  ];
-  if (saved > 0) {
-    lines.push(`<p class="discount"><span>${hour.h} 小时优惠</span><b>−${money(saved)}</b></p>`);
+  if (!count) {
+    $('#orderList').innerHTML = `
+      <div class="empty-order">
+        <span>🧾</span>
+        <p>还没选游戏，回菜单点几款吧。</p>
+      </div>
+    `;
+    return;
   }
-  $('#pcLines').innerHTML = lines.join('');
-  $('#pcTotal').textContent = money(total);
-  $('#pcSave').textContent = saved > 0 ? `已经帮你省下 ${money(saved)}` : '明码标价，放心下单';
-  $('#peopleCount').textContent = state.people + ' 位';
-  $('#minusPeople').disabled = state.people <= 1;
-  $('#plusPeople').disabled = state.people >= 4;
+
+  $('#orderList').innerHTML = lines.map((l) => {
+    const serviceChips = SERVICES.map((s) => `
+      <button type="button" class="mini-chip ${s.id === l.item.service ? 'active' : ''}" data-field="service" data-value="${s.id}">${s.name}</button>
+    `).join('');
+    const hourChips = HOURS.map((h) => `
+      <button type="button" class="mini-chip ${h.h === l.item.hours ? 'active' : ''}" data-field="hours" data-value="${h.h}">${h.label}</button>
+    `).join('');
+
+    return `
+      <div class="order-item" data-id="${l.item.id}">
+        <div class="oi-head">
+          <span class="oi-icon">${l.game.icon}</span>
+          <div><b>${l.game.name}</b><small>${money(l.game.price)}/小时 · ${l.game.sub}</small></div>
+          <b class="oi-price">${money(l.total)}</b>
+          <button type="button" class="oi-remove" data-remove="${l.item.id}" aria-label="移除${l.game.name}">×</button>
+        </div>
+        <div class="oi-controls">
+          <div class="oi-row"><label>玩法</label><div class="mini-chips">${serviceChips}</div></div>
+          <div class="oi-row"><label>时长</label><div class="mini-chips">${hourChips}</div></div>
+          <div class="oi-row">
+            <label>人数</label>
+            <div class="mini-stepper">
+              <button type="button" data-step="-1" aria-label="减少一位" ${l.item.people <= 1 ? 'disabled' : ''}>−</button>
+              <span>${l.item.people} 位</span>
+              <button type="button" data-step="1" aria-label="增加一位" ${l.item.people >= 4 ? 'disabled' : ''}>+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
-/* 虚拟二维码收款 */
-let lastOrderText = '';
+$('#orderList').addEventListener('click', (e) => {
+  const card = e.target.closest('.order-item');
+  if (!card) return;
+  const item = state.items.find((i) => i.id === card.dataset.id);
+  if (!item) return;
 
+  const remove = e.target.closest('[data-remove]');
+  if (remove) {
+    state.items = state.items.filter((i) => i.id !== remove.dataset.remove);
+    renderGames(currentFilter);
+    renderOrder();
+    return;
+  }
+
+  const chip = e.target.closest('[data-field]');
+  if (chip) {
+    item[chip.dataset.field] = chip.dataset.field === 'hours' ? Number(chip.dataset.value) : chip.dataset.value;
+    renderOrder();
+    return;
+  }
+
+  const step = e.target.closest('[data-step]');
+  if (step) {
+    const delta = Number(step.dataset.step);
+    item.people = Math.min(4, Math.max(1, item.people + delta));
+    renderOrder();
+  }
+});
+
+$('#clearBtn').addEventListener('click', () => {
+  state.items = [];
+  renderGames(currentFilter);
+  renderOrder();
+});
+
+/* 抽屉开关 */
+function openDrawer() {
+  $('#orderDrawer').classList.add('open');
+  $('#orderDrawer').setAttribute('aria-hidden', 'false');
+  $('#drawerBackdrop').classList.add('show');
+}
+function closeDrawer() {
+  $('#orderDrawer').classList.remove('open');
+  $('#orderDrawer').setAttribute('aria-hidden', 'true');
+  $('#drawerBackdrop').classList.remove('show');
+}
+$('#barToggle').addEventListener('click', openDrawer);
+$('#headerOrderBtn').addEventListener('click', openDrawer);
+$('#heroOrderBtn').addEventListener('click', openDrawer);
+$('#drawerClose').addEventListener('click', closeDrawer);
+$('#drawerBackdrop').addEventListener('click', closeDrawer);
+
+/* 付款弹窗 */
 function openModal() {
-  const { game, service, hour, total } = compute();
-  const discountText = hour.discount < 1 ? `（${Math.round(hour.discount * 100) / 10} 折）` : '';
-  const rows = [
-    ['游戏', game.name],
-    ['玩法', service.name],
-    ['时长', hour.h + ' 小时' + discountText],
-    ['陪玩', state.people + ' 位']
-  ];
+  if (!state.items.length) return;
+  const { lines, saved, total } = summary();
 
-  $('#orderBox').innerHTML = rows.map(([k, v]) => `<p><span>${k}</span><b>${v}</b></p>`).join('');
+  $('#modalOrder').innerHTML = lines.map((l) => `
+    <div class="mo-line">
+      <span>${l.game.name} · ${l.service.name} · ${l.hour.h}小时 · ${l.item.people}位</span>
+      <b>${money(l.total)}</b>
+    </div>
+  `).join('') + (saved > 0 ? `
+    <div class="mo-line"><span>已优惠</span><b>−${money(saved)}</b></div>
+  ` : '') + `
+    <div class="mo-line total"><span>合计</span><b>${money(total)}</b></div>
+  `;
   $('#modalAmount').textContent = money(total);
-  lastOrderText = `十七黔三陪玩团订单\n${rows.map((r) => r[0] + '：' + r[1]).join('\n')}\n应付：${money(total)}\n（虚拟演示码，请勿真实转账）`;
 
-  const qr = $('#qrcode');
-  qr.innerHTML = '';
-  const payload = `VIRTUAL-PAY|十七黔三陪玩团|${game.name}|${service.name}|${hour.h}小时|${state.people}位|应付${money(total)}|演示码请勿真实转账`;
-
-  if (typeof QRCode === 'function') {
-    new QRCode(qr, {
-      text: payload,
-      width: 176,
-      height: 176,
-      colorDark: '#0b1020',
-      colorLight: '#ffffff',
-      correctLevel: QRCode.CorrectLevel.M
-    });
-  } else {
-    qr.textContent = '收款码加载失败，请刷新页面';
-  }
+  lastOrderText = '铁炉陪玩团订单\n' + lines.map((l) =>
+    `${l.game.name} · ${l.service.name} · ${l.hour.h}小时 · ${l.item.people}位：${money(l.total)}`
+  ).join('\n') + (saved > 0 ? `\n已优惠：${money(saved)}` : '') + `\n合计：${money(total)}`;
 
   $('#payModal').classList.add('show');
   $('#payModal').setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
 }
-
 function closeModal() {
   $('#payModal').classList.remove('show');
   $('#payModal').setAttribute('aria-hidden', 'true');
@@ -218,7 +264,9 @@ $('#payModal').addEventListener('click', (e) => {
   if (e.target === $('#payModal')) closeModal();
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeModal();
+  if (e.key !== 'Escape') return;
+  closeModal();
+  closeDrawer();
 });
 
 $('#copyBtn').addEventListener('click', async () => {
@@ -244,5 +292,4 @@ $('#copyBtn').addEventListener('click', async () => {
 });
 
 renderGames();
-renderChips();
-update();
+renderOrder();
